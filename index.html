@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BDU – Hệ thống Quản lý Văn bản Trình ký</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f4f3ef;--bg2:#fff;--bg3:#eeecea;--bg4:#e5e3de;
+  --text:#1a1a18;--text2:#5a5a56;--text3:#8a8a84;
+  --blue:#1251a3;--blue-bg:#e6f1fb;--blue-b:#b5d4f4;--blue-d:#0c447c;
+  --green:#2d6e11;--green-bg:#eaf3de;--green-b:#c0dd97;--green-d:#174304;
+  --amber:#854f0b;--amber-bg:#faeeda;--amber-b:#fac775;--amber-d:#412402;
+  --red:#a32d2d;--red-bg:#fcebeb;--red-b:#f7c1c1;--red-d:#501313;
+  --teal:#0f6e56;--teal-bg:#e1f5ee;--teal-b:#9fe1cb;
+  --purple:#534ab7;--purple-bg:#eeedfe;--purple-b:#afa9ec;
+  --border:rgba(0,0,0,.1);--border2:rgba(0,0,0,.06);
+  --r:8px;--r2:12px;--r3:16px;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 0 0 .5px rgba(0,0,0,.06);
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#1c1c1a;--bg2:#252523;--bg3:#2e2e2b;--bg4:#3a3a36;
+  --text:#e8e6e0;--text2:#a0a09a;--text3:#6a6a64;
+  --blue:#6aabf0;--blue-bg:#0c2a4a;--blue-b:#1a4a80;--blue-d:#b5d4f4;
+  --green:#8cc94c;--green-bg:#0f2a04;--green-b:#27500a;--green-d:#c0dd97;
+  --amber:#e8a830;--amber-bg:#2a1a00;--amber-b:#5a3a00;--amber-d:#fac775;
+  --red:#e85050;--red-bg:#2a0808;--red-b:#5a1414;--red-d:#f7c1c1;
+  --teal:#3ad4a8;--teal-bg:#022a20;--teal-b:#0a5040;
+  --purple:#9f99e8;--purple-bg:#1a1840;--purple-b:#3c3489;
+  --border:rgba(255,255,255,.1);--border2:rgba(255,255,255,.06);
+  --shadow:0 1px 3px rgba(0,0,0,.3),0 0 0 .5px rgba(255,255,255,.06);
+}}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);font-size:14px;min-height:100vh}
+/* --- LAYOUT --- */
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:230px;min-width:230px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+/* --- SIDEBAR --- */
+.sb-logo{padding:16px 14px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.sb-emblem{width:36px;height:36px;background:var(--blue);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px;flex-shrink:0;letter-spacing:.5px}
+.sb-logo-text{font-weight:700;font-size:13px;line-height:1.25;color:var(--text)}
+.sb-logo-sub{font-size:10px;color:var(--text3);font-weight:400;margin-top:1px}
+.sb-user{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px;cursor:pointer;transition:background .15s}
+.sb-user:hover{background:var(--bg3)}
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:11px;flex-shrink:0}
+.sb-nav{flex:1;overflow-y:auto;padding:8px 8px 0}
+.nav-sec{font-size:10px;font-weight:700;color:var(--text3);padding:10px 8px 4px;text-transform:uppercase;letter-spacing:.6px}
+.nav-btn{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:var(--r);cursor:pointer;color:var(--text2);font-size:13px;margin-bottom:1px;transition:all .15s;border:none;background:none;width:100%;text-align:left;line-height:1.2}
+.nav-btn:hover{background:var(--bg3);color:var(--text)}
+.nav-btn.active{background:var(--blue-bg);color:var(--blue);font-weight:600}
+.nav-icon{width:16px;text-align:center;font-size:15px}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:9px;padding:1px 5px;border-radius:10px;font-weight:700}
+.sb-bot{padding:10px 14px;border-top:1px solid var(--border);font-size:11px;color:var(--text3)}
+/* --- TOPBAR --- */
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:10px 20px;display:flex;align-items:center;gap:10px;min-height:48px}
+.topbar-title{font-weight:700;font-size:15px;flex:1;color:var(--text)}
+.topbar-sub{font-size:11px;color:var(--text3);font-weight:400;margin-left:6px}
+/* --- CONTENT --- */
+.content{flex:1;overflow-y:auto;padding:18px 20px}
+/* --- BUTTONS --- */
+.btn{padding:6px 14px;border-radius:var(--r);font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--bg2);color:var(--text);transition:all .12s;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--bg3)}
+.btn-primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn-primary:hover{background:var(--blue-d)}
+.btn-success{background:var(--green);color:#fff;border-color:var(--green)}
+.btn-success:hover{opacity:.9}
+.btn-amber{background:var(--amber);color:#fff;border-color:var(--amber)}
+.btn-amber:hover{opacity:.9}
+.btn-danger{background:var(--red);color:#fff;border-color:var(--red)}
+.btn-danger:hover{opacity:.9}
+.btn-sm{padding:4px 10px;font-size:11px}
+.btn-xs{padding:2px 7px;font-size:10px;border-radius:5px}
+/* --- CARD --- */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card-title{font-weight:700;font-size:13px;margin-bottom:12px;display:flex;align-items:center;gap:8px;color:var(--text)}
+/* --- BADGE --- */
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+.badge-blue{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-b)}
+.badge-green{background:var(--green-bg);color:var(--green);border:1px solid var(--green-b)}
+.badge-amber{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-b)}
+.badge-red{background:var(--red-bg);color:var(--red);border:1px solid var(--red-b)}
+.badge-teal{background:var(--teal-bg);color:var(--teal);border:1px solid var(--teal-b)}
+.badge-purple{background:var(--purple-bg);color:var(--purple);border:1px solid var(--purple-b)}
+.badge-gray{background:var(--bg3);color:var(--text2);border:1px solid var(--border)}
+/* --- TABLE --- */
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:left;padding:8px 10px;font-weight:700;color:var(--text3);font-size:10px;text-transform:uppercase;letter-spacing:.4px;border-bottom:1.5px solid var(--border);background:var(--bg3);white-space:nowrap}
+.tbl td{padding:8px 10px;border-bottom:1px solid var(--border2);vertical-align:middle}
+.tbl tr:hover td{background:var(--bg3)}
+.tbl tr:last-child td{border-bottom:none}
+/* --- FORM --- */
+.form-group{margin-bottom:13px}
+.form-label{font-size:11px;font-weight:700;color:var(--text2);margin-bottom:4px;display:block;text-transform:uppercase;letter-spacing:.4px}
+.form-label .req{color:var(--red);margin-left:2px}
+.form-input,.form-select,.form-textarea{width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:var(--r);background:var(--bg);color:var(--text);font-size:13px;outline:none;font-family:inherit;transition:border-color .12s}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(18,81,163,.1)}
+.form-textarea{resize:vertical;min-height:70px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+/* --- MODAL --- */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;display:flex;align-items:flex-start;justify-content:center;padding-top:40px;overflow-y:auto}
+.modal{background:var(--bg2);border-radius:var(--r3);width:680px;max-width:95vw;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-weight:700;font-size:15px;color:var(--text);display:flex;align-items:center;gap:8px}
+.modal-close{background:none;border:none;cursor:pointer;color:var(--text3);font-size:20px;padding:2px 6px;border-radius:5px;line-height:1}
+.modal-close:hover{background:var(--bg3)}
+.modal-body{padding:20px;max-height:70vh;overflow-y:auto}
+.modal-footer{padding:12px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+/* --- STAT CARDS --- */
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px}
+.stat{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:14px 16px;box-shadow:var(--shadow)}
+.stat-label{font-size:11px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px}
+.stat-val{font-size:26px;font-weight:700;line-height:1;color:var(--text)}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:4px}
+.stat-trend{font-size:11px;margin-top:4px;font-weight:600}
+.stat-up{color:var(--green)}
+.stat-down{color:var(--red)}
+/* --- TIMELINE --- */
+.timeline{position:relative;padding-left:20px}
+.timeline::before{content:'';position:absolute;left:6px;top:0;bottom:0;width:1px;background:var(--border)}
+.tl-item{position:relative;padding:0 0 14px 16px}
+.tl-dot{position:absolute;left:-14px;top:3px;width:10px;height:10px;border-radius:50%;border:2px solid var(--bg2);box-shadow:0 0 0 1.5px var(--blue)}
+.tl-dot.green{box-shadow:0 0 0 1.5px var(--green)}
+.tl-dot.amber{box-shadow:0 0 0 1.5px var(--amber)}
+.tl-dot.red{box-shadow:0 0 0 1.5px var(--red)}
+/* --- PROGRESS --- */
+.progress{height:6px;background:var(--bg4);border-radius:4px;overflow:hidden;margin-top:5px}
+.pb{height:100%;border-radius:4px;transition:width .4s}
+/* --- ALERT --- */
+.alert{padding:10px 14px;border-radius:var(--r);font-size:13px;margin-bottom:8px;border-left:3px solid;display:flex;align-items:flex-start;gap:8px}
+.alert-blue{background:var(--blue-bg);color:var(--blue-d);border-color:var(--blue)}
+.alert-amber{background:var(--amber-bg);color:var(--amber-d);border-color:var(--amber)}
+.alert-green{background:var(--green-bg);color:var(--green-d);border-color:var(--green)}
+.alert-red{background:var(--red-bg);color:var(--red-d);border-color:var(--red)}
+/* --- TABS --- */
+.tabs{display:flex;gap:1px;border-bottom:1.5px solid var(--border);margin-bottom:14px}
+.tab{padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer;border:none;background:none;color:var(--text3);border-bottom:2.5px solid transparent;margin-bottom:-1.5px;transition:all .12s}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--blue);border-bottom-color:var(--blue)}
+/* --- CHIPS --- */
+.chip{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;border:1px solid var(--border);background:var(--bg3);color:var(--text2);cursor:pointer;margin:2px;transition:all .12s}
+.chip:hover,.chip.active{background:var(--blue-bg);color:var(--blue);border-color:var(--blue-b)}
+/* --- STATUS FLOW --- */
+.flow-steps{display:flex;align-items:center;gap:0;margin:12px 0}
+.flow-step{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
+.flow-step-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;border:2px solid var(--border);background:var(--bg3);color:var(--text3);position:relative;z-index:1}
+.flow-step.done .flow-step-dot{background:var(--green);border-color:var(--green);color:#fff}
+.flow-step.active .flow-step-dot{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 0 0 4px var(--blue-bg)}
+.flow-step-label{font-size:10px;font-weight:600;color:var(--text3);text-align:center;max-width:70px;line-height:1.2}
+.flow-step.done .flow-step-label{color:var(--green)}
+.flow-step.active .flow-step-label{color:var(--blue)}
+.flow-line{flex:1;height:2px;background:var(--border);margin-top:-18px;position:relative;z-index:0}
+.flow-line.done{background:var(--green)}
+/* --- SEARCH BAR --- */
+.search-bar{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.search-input{flex:1;padding:7px 12px;border:1px solid var(--border);border-radius:var(--r);background:var(--bg);color:var(--text);font-size:13px;outline:none;font-family:inherit}
+.search-input:focus{border-color:var(--blue)}
+/* --- LOGIN --- */
+.login-screen{position:fixed;inset:0;background:linear-gradient(135deg,#0c2a4a 0%,#1251a3 50%,#0f6e56 100%);display:flex;align-items:center;justify-content:center;z-index:200}
+.login-box{background:var(--bg2);border-radius:20px;padding:32px;width:400px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.login-brand{text-align:center;margin-bottom:20px}
+.login-emblem{width:60px;height:60px;background:var(--blue);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;color:#fff;font-size:18px;font-weight:800;letter-spacing:1px}
+.login-title{font-size:20px;font-weight:800;color:var(--text);margin-bottom:2px}
+.login-sub{font-size:12px;color:var(--text3)}
+.user-opt{padding:11px 13px;border:1.5px solid var(--border);border-radius:10px;cursor:pointer;display:flex;align-items:center;gap:10px;transition:all .15s;margin-bottom:7px}
+.user-opt:hover,.user-opt.sel{border-color:var(--blue);background:var(--blue-bg)}
+/* --- CONNECT BANNER --- */
+.connect-banner{background:var(--blue-bg);border:1px solid var(--blue-b);border-radius:var(--r2);padding:14px 16px;display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.connect-dot{width:10px;height:10px;border-radius:50%;background:var(--green);flex-shrink:0;box-shadow:0 0 0 3px var(--green-bg)}
+.connect-dot.off{background:var(--text3);box-shadow:none}
+/* REPORT PRINT */
+@media print{
+  .sidebar,.topbar,.no-print{display:none!important}
+  .content{padding:0}
+  .card{box-shadow:none;border:1px solid #ccc}
+}
+.hidden{display:none!important}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* --- WORKFLOW BADGE --- */
+.wf-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700}
+/* --- NOTIFICATION DOT --- */
+.notif{position:relative}
+.notif-dot{position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;background:var(--red);border:2px solid var(--bg2)}
+/* report viewer */
+.report-section{margin-bottom:20px}
+.report-section h3{font-size:13px;font-weight:700;color:var(--text);margin-bottom:8px;padding-bottom:5px;border-bottom:1.5px solid var(--border)}
+.rpt-kpi-row{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.rpt-kpi{flex:1;min-width:110px;background:var(--bg3);border-radius:var(--r);padding:10px 12px}
+.rpt-kpi-label{font-size:10px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:.3px}
+.rpt-kpi-val{font-size:20px;font-weight:700;color:var(--text);margin-top:2px}
+.rpt-kpi-unit{font-size:10px;color:var(--text3)}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-box">
+    <div class="login-brand">
+      <div class="login-emblem">BDU</div>
+      <div class="login-title">Văn phòng Điện tử</div>
+      <div class="login-sub">Hệ thống Quản lý Văn bản Trình ký · Trường ĐH Bình Dương</div>
+    </div>
+    <div id="userOpts">
+      <div class="user-opt" onclick="selUser('cvp',this)">
+        <div class="av" style="width:36px;height:36px;background:var(--blue-bg);color:var(--blue)">CVP</div>
+        <div style="flex:1">
+          <div style="font-weight:700;font-size:13px">ThS. Nguyễn Minh Hưng</div>
+          <div style="font-size:11px;color:var(--text3)">Chánh Văn phòng – Toàn quyền</div>
+        </div>
+        <span class="badge badge-blue">CVP</span>
+      </div>
+      <div class="user-opt" onclick="selUser('ht',this)">
+        <div class="av" style="width:36px;height:36px;background:var(--purple-bg);color:var(--purple)">HT</div>
+        <div style="flex:1">
+          <div style="font-weight:700;font-size:13px">GS.TS. Nguyễn Văn An</div>
+          <div style="font-size:11px;color:var(--text3)">Hiệu trưởng – Ký duyệt</div>
+        </div>
+        <span class="badge badge-purple">HT</span>
+      </div>
+      <div class="user-opt" onclick="selUser('pht',this)">
+        <div class="av" style="width:36px;height:36px;background:var(--teal-bg);color:var(--teal)">PHT</div>
+        <div style="flex:1">
+          <div style="font-weight:700;font-size:13px">PGS.TS. Trần Thị Mai</div>
+          <div style="font-size:11px;color:var(--text3)">Phó Hiệu trưởng – Phê duyệt</div>
+        </div>
+        <span class="badge badge-teal">PHT</span>
+      </div>
+      <div class="user-opt" onclick="selUser('cv',this)">
+        <div class="av" style="width:36px;height:36px;background:var(--amber-bg);color:var(--amber)">CV</div>
+        <div style="flex:1">
+          <div style="font-weight:700;font-size:13px">CN. Lê Văn Bình</div>
+          <div style="font-size:11px;color:var(--text3)">Chuyên viên VP – Soạn thảo</div>
+        </div>
+        <span class="badge badge-amber">CV</span>
+      </div>
+    </div>
+    <button class="btn btn-primary" style="width:100%;padding:11px;font-size:14px;margin-top:10px;border-radius:10px" onclick="doLogin()">
+      🔐 Đăng nhập hệ thống
+    </button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="app" id="appMain" style="display:none">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sb-logo">
+      <div class="sb-emblem">VP</div>
+      <div class="sb-logo-text">Văn phòng BDU
+        <div class="sb-logo-sub">Quản lý Văn bản Trình ký</div>
+      </div>
+    </div>
+    <div class="sb-user" onclick="doLogout()" title="Đăng xuất">
+      <div class="av" id="sbAv" style="width:30px;height:30px;background:var(--blue-bg);color:var(--blue)">CVP</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="sbName">ThS. Nguyễn Minh Hưng</div>
+        <div style="font-size:10px;color:var(--text3)" id="sbRole">Chánh Văn phòng</div>
+      </div>
+      <span class="badge" id="sbBadge" style="font-size:9px">CVP</span>
+    </div>
+    <div class="sb-nav">
+      <div class="nav-sec">Tổng quan</div>
+      <button class="nav-btn active" onclick="goNav('dashboard',this)"><span class="nav-icon">📊</span> Dashboard</button>
+      <button class="nav-btn" onclick="goNav('inbox',this)"><span class="nav-icon">📥</span> Hộp thư trình ký <span class="nav-badge" id="nbInbox">3</span></button>
+
+      <div class="nav-sec">Văn bản</div>
+      <button class="nav-btn" onclick="goNav('compose',this)"><span class="nav-icon">✏️</span> Soạn văn bản mới</button>
+      <button class="nav-btn" onclick="goNav('outgoing',this)"><span class="nav-icon">📤</span> Văn bản đi</button>
+      <button class="nav-btn" onclick="goNav('incoming',this)"><span class="nav-icon">📨</span> Văn bản đến</button>
+      <button class="nav-btn" onclick="goNav('internal',this)"><span class="nav-icon">🔄</span> Văn bản nội bộ</button>
+      <button class="nav-btn" onclick="goNav('archive',this)"><span class="nav-icon">🗄️</span> Lưu trữ</button>
+
+      <div class="nav-sec">Báo cáo</div>
+      <button class="nav-btn" onclick="goNav('report_week',this)"><span class="nav-icon">📅</span> Báo cáo Tuần</button>
+      <button class="nav-btn" onclick="goNav('report_month',this)"><span class="nav-icon">📆</span> Báo cáo Tháng</button>
+
+      <div class="nav-sec" id="navAdmin">Quản trị</div>
+      <button class="nav-btn" id="navConnectBtn" onclick="goNav('connect',this)"><span class="nav-icon">🔗</span> Kết nối dữ liệu</button>
+      <button class="nav-btn" onclick="goNav('settings',this)"><span class="nav-icon">⚙️</span> Cài đặt</button>
+    </div>
+    <div class="sb-bot">
+      <div style="display:flex;align-items:center;gap:6px">
+        <div id="connDot" style="width:7px;height:7px;border-radius:50%;background:var(--text3);flex-shrink:0"></div>
+        <span id="connLabel">Chưa kết nối dữ liệu</span>
+      </div>
+      <div style="margin-top:3px;font-size:10px" id="connTime"></div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <span class="topbar-title" id="pageTitle">Dashboard</span>
+        <span class="topbar-sub" id="pageDate"></span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn btn-sm" onclick="goNav('compose',null)">✏️ Soạn mới</button>
+        <button class="btn btn-sm btn-primary" onclick="goNav('connect',null)" id="syncBtn">🔗 Kết nối GSheet</button>
+        <div class="notif">
+          <button class="btn btn-sm" onclick="goNav('inbox',null)">🔔</button>
+          <div class="notif-dot" id="topNotifDot"></div>
+        </div>
+      </div>
+    </div>
+    <div class="content" id="mainContent"></div>
+  </div>
+</div>
+
+<!-- MODAL CONTAINER -->
+<div id="modalContainer"></div>
+
+<script>
+// ==================== DATA STORE ====================
+const USERS={
+  cvp:{id:'cvp',name:'ThS. Nguyễn Minh Hưng',role:'Chánh Văn phòng',level:'admin',av:'CVP',bg:'var(--blue-bg)',cl:'var(--blue)',bc:'badge-blue'},
+  ht:{id:'ht',name:'GS.TS. Nguyễn Văn An',role:'Hiệu trưởng',level:'signer',av:'HT',bg:'var(--purple-bg)',cl:'var(--purple)',bc:'badge-purple'},
+  pht:{id:'pht',name:'PGS.TS. Trần Thị Mai',role:'Phó Hiệu trưởng',level:'approver',av:'PHT',bg:'var(--teal-bg)',cl:'var(--teal)',bc:'badge-teal'},
+  cv:{id:'cv',name:'CN. Lê Văn Bình',role:'Chuyên viên VP',level:'staff',av:'CV',bg:'var(--amber-bg)',cl:'var(--amber)',bc:'badge-amber'},
+};
+
+let CU=null,selId='cvp';
+const GS_DEFAULT_URL='https://docs.google.com/spreadsheets/d/1gG5oQfN88P2EFZXDR2L2Lowe_2TnxVUNph75AGSGNFQ/edit?gid=2015613122#gid=2015613122';
+const GS_DEFAULT_SHEET='';// để trống = dùng gid từ URL
+let GS_URL=GS_DEFAULT_URL,GS_CONNECTED=false,GS_LAST_SYNC=null;
+
+// Sample documents data (will be replaced/extended from Google Sheets)
+let DOCS=[
+  {id:'VB001',so:'01/2025/VP-BDU',ten:'Kế hoạch tổ chức Lễ tốt nghiệp HK2 2024-2025',loai:'Kế hoạch',loaiDoc:'vb_di',don_vi:'Văn phòng',nguoi_soan:'CN. Lê Văn Bình',nguoi_trinh:'ThS. Nguyễn Minh Hưng',nguoi_ky:'GS.TS. Nguyễn Văn An',ngay_soan:'2025-05-10',ngay_trinh:'2025-05-12',ngay_ky:null,han_ky:'2025-05-16',trang_thai:'cho_ky',do_mat:'Thường',do_khan:'Khẩn',ghi_chu:'Cần ký trước 16/5 để kịp ban hành',file:'KH_LeTotNghiep.docx',workflow:['Soạn thảo','Trình CVP','Trình PHT','Trình HT ký','Ban hành'],wf_step:3},
+  {id:'VB002',so:'02/2025/TB-BDU',ten:'Thông báo lịch thi học kỳ 2 năm học 2024-2025',loai:'Thông báo',loaiDoc:'vb_di',don_vi:'P.Đào tạo',nguoi_soan:'ThS. Trần Văn C',nguoi_trinh:'TP. Đào tạo',nguoi_ky:'PHT. Trần Thị Mai',ngay_soan:'2025-05-08',ngay_trinh:'2025-05-11',ngay_ky:'2025-05-13',han_ky:'2025-05-13',trang_thai:'da_ky',do_mat:'Thường',do_khan:'Thường',ghi_chu:'',file:'TB_LichThi_HK2.docx',workflow:['Soạn thảo','Trình CVP','Trình PHT ký','Ban hành'],wf_step:4},
+  {id:'VB003',so:'03/2025/QD-BDU',ten:'Quyết định thành lập Hội đồng Xét tuyển bổ sung 2025',loai:'Quyết định',loaiDoc:'vb_di',don_vi:'Văn phòng',nguoi_soan:'CN. Lê Văn Bình',nguoi_trinh:'ThS. Nguyễn Minh Hưng',nguoi_ky:'GS.TS. Nguyễn Văn An',ngay_soan:'2025-05-13',ngay_trinh:'2025-05-14',ngay_ky:null,han_ky:'2025-05-17',trang_thai:'cho_ky',do_mat:'Thường',do_khan:'Thường',ghi_chu:'',file:'QD_HDXT_BS.docx',workflow:['Soạn thảo','Trình CVP','Trình HT ký','Ban hành'],wf_step:2},
+  {id:'VB004',so:'12/CV-BGDDT',ten:'Công văn hướng dẫn thực hiện Thông tư 28/2024/TT-BGDĐT',loai:'Công văn',loaiDoc:'vb_den',don_vi:'Bộ GD&ĐT',nguoi_soan:'',nguoi_trinh:'',nguoi_ky:'Bộ GD&ĐT',ngay_soan:'2025-05-01',ngay_trinh:'',ngay_ky:'2025-05-01',han_ky:'',trang_thai:'xu_ly',do_mat:'Thường',do_khan:'Thường',ghi_chu:'Chuyển P.Đào tạo xử lý',file:'CV_TT28_2024.pdf',workflow:['Nhận văn bản','Vào sổ','Phân công','Xử lý','Lưu trữ'],wf_step:3},
+  {id:'VB005',so:'04/2025/BC-VP',ten:'Báo cáo công tác Văn phòng tháng 4/2025',loai:'Báo cáo',loaiDoc:'vb_nb',don_vi:'Văn phòng',nguoi_soan:'ThS. Nguyễn Minh Hưng',nguoi_trinh:'ThS. Nguyễn Minh Hưng',nguoi_ky:'GS.TS. Nguyễn Văn An',ngay_soan:'2025-05-05',ngay_trinh:'2025-05-06',ngay_ky:'2025-05-07',han_ky:'2025-05-07',trang_thai:'hoan_thanh',do_mat:'Thường',do_khan:'Thường',ghi_chu:'',file:'BC_Thang4_2025.docx',workflow:['Soạn thảo','Trình CVP','Trình HT','Hoàn thành'],wf_step:4},
+  {id:'VB006',so:'05/2025/TB-BDU',ten:'Thông báo nghỉ lễ 30/4 và 1/5 năm 2025',loai:'Thông báo',loaiDoc:'vb_di',don_vi:'Văn phòng',nguoi_soan:'CN. Lê Văn Bình',nguoi_trinh:'ThS. Nguyễn Minh Hưng',nguoi_ky:'PHT. Trần Thị Mai',ngay_soan:'2025-04-25',ngay_trinh:'2025-04-26',ngay_ky:'2025-04-28',han_ky:'2025-04-28',trang_thai:'da_ky',do_mat:'Thường',do_khan:'Thường',ghi_chu:'',file:'TB_NghiLe_304_15.docx',workflow:['Soạn thảo','Trình CVP','Trình PHT ký','Ban hành'],wf_step:4},
+  {id:'VB007',so:'06/2025/QD-BDU',ten:'Quyết định bổ nhiệm Trưởng khoa Kinh tế',loai:'Quyết định',loaiDoc:'vb_di',don_vi:'Văn phòng',nguoi_soan:'CN. Lê Văn Bình',nguoi_trinh:'ThS. Nguyễn Minh Hưng',nguoi_ky:'GS.TS. Nguyễn Văn An',ngay_soan:'2025-05-14',ngay_trinh:'2025-05-15',ngay_ky:null,han_ky:'2025-05-20',trang_thai:'soan_thao',do_mat:'Mật',do_khan:'Thường',ghi_chu:'Bổ nhiệm ThS. Lê Văn D làm Trưởng khoa',file:'QD_BonhiemTK.docx',workflow:['Soạn thảo','Trình CVP','Trình PHT','Trình HT ký','Ban hành'],wf_step:1},
+];
+
+const LOAI_DOC={'vb_di':'Văn bản đi','vb_den':'Văn bản đến','vb_nb':'Nội bộ'};
+const LOAI_LIST=['Quyết định','Thông báo','Kế hoạch','Báo cáo','Công văn','Tờ trình','Biên bản','Hợp đồng','Hướng dẫn','Chỉ thị'];
+const TRANG_THAI={
+  soan_thao:{label:'Soạn thảo',cls:'badge-gray'},
+  cho_ky:{label:'Chờ ký',cls:'badge-amber'},
+  xu_ly:{label:'Đang xử lý',cls:'badge-blue'},
+  da_ky:{label:'Đã ký',cls:'badge-green'},
+  hoan_thanh:{label:'Hoàn thành',cls:'badge-teal'},
+  tu_choi:{label:'Từ chối',cls:'badge-red'},
+};
+const DON_VI=['Văn phòng','P.Đào tạo','P.Tổ chức - Nhân sự','P.Tài chính - Kế toán','P.Tuyển sinh','P.BĐCL & Khảo thí','P.QLKH & QHĐN','Khoa Kinh tế','Khoa Luật','Khoa CNTT','Ban Giám hiệu','Bộ GD&ĐT'];
+
+// ==================== AUTH ====================
+function selUser(id,el){
+  selId=id;
+  document.querySelectorAll('.user-opt').forEach(e=>e.classList.remove('sel'));
+  el.classList.add('sel');
+}
+function doLogin(){
+  CU=USERS[selId];
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('appMain').style.display='flex';
+  document.getElementById('sbAv').textContent=CU.av;
+  document.getElementById('sbAv').style.background=CU.bg;
+  document.getElementById('sbAv').style.color=CU.cl;
+  document.getElementById('sbName').textContent=CU.name;
+  document.getElementById('sbRole').textContent=CU.role;
+  document.getElementById('sbBadge').textContent=CU.av;
+  document.getElementById('sbBadge').className='badge '+CU.bc;
+  document.getElementById('pageDate').textContent=new Date().toLocaleDateString('vi-VN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  if(CU.level==='staff') document.getElementById('navAdmin').style.display='none';
+  goNav('dashboard',document.querySelector('.nav-btn.active'));
+  // Tự động kết nối Google Sheets khi đăng nhập
+  setTimeout(()=>autoConnectGSheets(),600);
+}
+function doLogout(){
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('appMain').style.display='none';
+  document.querySelectorAll('.user-opt').forEach(e=>e.classList.remove('sel'));
+  selId='cvp';
+}
+
+// ==================== NAVIGATION ====================
+let curPage='dashboard';
+function goNav(page,btnEl){
+  curPage=page;
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  if(btnEl) btnEl.classList.add('active');
+  const titles={dashboard:'📊 Dashboard tổng quan',inbox:'📥 Hộp thư trình ký',compose:'✏️ Soạn văn bản mới',outgoing:'📤 Văn bản đi',incoming:'📨 Văn bản đến',internal:'🔄 Văn bản nội bộ',archive:'🗄️ Kho lưu trữ',report_week:'📅 Báo cáo kết quả Tuần',report_month:'📆 Báo cáo kết quả Tháng',connect:'🔗 Kết nối & Đồng bộ dữ liệu',settings:'⚙️ Cài đặt hệ thống'};
+  document.getElementById('pageTitle').textContent=titles[page]||page;
+  const renders={dashboard:renderDashboard,inbox:renderInbox,compose:renderCompose,outgoing:renderOutgoing,incoming:renderIncoming,internal:renderInternal,archive:renderArchive,report_week:renderReportWeek,report_month:renderReportMonth,connect:renderConnect,settings:renderSettings};
+  const fn=renders[page];
+  if(fn) document.getElementById('mainContent').innerHTML=fn();
+  afterRender(page);
+}
+
+function afterRender(page){
+  if(page==='compose') initCompose();
+  if(page==='connect') initConnect();
+}
+
+// ==================== DASHBOARD ====================
+function renderDashboard(){
+  const total=DOCS.length;
+  const choKy=DOCS.filter(d=>d.trang_thai==='cho_ky').length;
+  const daKy=DOCS.filter(d=>d.trang_thai==='da_ky'||d.trang_thai==='hoan_thanh').length;
+  const quaHan=DOCS.filter(d=>d.han_ky&&!d.ngay_ky&&new Date(d.han_ky)<new Date()).length;
+
+  const urgent=DOCS.filter(d=>d.trang_thai!=='da_ky'&&d.trang_thai!=='hoan_thanh').slice(0,4);
+
+  return `
+  ${!GS_CONNECTED?`<div class="alert alert-blue" style="margin-bottom:14px">
+    <span>🔗</span>
+    <div><strong>Chưa kết nối Google Sheets.</strong> Hệ thống đang chạy với dữ liệu mẫu. 
+    <a href="javascript:goNav('connect',null)" style="color:var(--blue);font-weight:700;text-decoration:none">Kết nối ngay →</a></div>
+  </div>`:''}
+  
+  <div class="grid-4">
+    <div class="stat"><div class="stat-label">Tổng văn bản</div><div class="stat-val">${total}</div><div class="stat-sub">Tháng 5/2025</div></div>
+    <div class="stat"><div class="stat-label">Chờ ký duyệt</div><div class="stat-val" style="color:var(--amber)">${choKy}</div><div class="stat-sub">Cần xử lý</div></div>
+    <div class="stat"><div class="stat-label">Đã hoàn thành</div><div class="stat-val" style="color:var(--green)">${daKy}</div><div class="stat-sub">Đã ký & lưu trữ</div></div>
+    <div class="stat"><div class="stat-label">Quá hạn</div><div class="stat-val" style="color:var(--red)">${quaHan}</div><div class="stat-sub">Cần xử lý ngay</div></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:14px;margin-bottom:14px">
+    <div class="card">
+      <div class="card-title">📋 Văn bản cần xử lý</div>
+      <table class="tbl">
+        <thead><tr><th>Số hiệu</th><th>Tên văn bản</th><th>Hạn ký</th><th>Trạng thái</th><th></th></tr></thead>
+        <tbody>
+          ${urgent.map(d=>`<tr>
+            <td style="font-size:11px;color:var(--text3);white-space:nowrap">${d.so}</td>
+            <td><div style="font-size:12px;font-weight:600;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.ten}</div><div style="font-size:10px;color:var(--text3)">${d.don_vi}</div></td>
+            <td style="font-size:11px;white-space:nowrap;color:${d.han_ky&&new Date(d.han_ky)<new Date()?'var(--red)':'var(--text2)'}">${d.han_ky||'—'}</td>
+            <td><span class="badge ${TRANG_THAI[d.trang_thai]?.cls||'badge-gray'}">${TRANG_THAI[d.trang_thai]?.label||d.trang_thai}</span></td>
+            <td><button class="btn btn-xs" onclick="showDocDetail('${d.id}')">Xem</button></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title">📈 Thống kê theo loại</div>
+      ${renderLoaiChart()}
+      <div style="margin-top:14px">
+        <div class="card-title" style="margin-bottom:8px">🔥 Hoạt động gần đây</div>
+        <div class="timeline">
+          <div class="tl-item"><div class="tl-dot green"></div><div style="font-size:12px"><strong>VB006</strong> đã được PHT ký<div style="font-size:10px;color:var(--text3)">13/05 – 14:30</div></div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div style="font-size:12px"><strong>VB001</strong> trình HT ký<div style="font-size:10px;color:var(--text3)">12/05 – 09:15</div></div></div>
+          <div class="tl-item"><div class="tl-dot amber"></div><div style="font-size:12px"><strong>VB003</strong> soạn xong, chờ trình<div style="font-size:10px;color:var(--text3)">14/05 – 16:00</div></div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div style="font-size:12px"><strong>VB004</strong> nhận từ Bộ GD&ĐT<div style="font-size:10px;color:var(--text3)">01/05 – 08:00</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⏱️ Tiến độ văn bản đang xử lý (Tháng 5/2025)</div>
+    <div style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center">
+      <div style="font-size:12px;color:var(--text2)">Tỷ lệ hoàn thành: <strong>${Math.round(daKy/total*100)}%</strong></div>
+      <button class="btn btn-sm" onclick="goNav('report_week',null)">📅 Xem báo cáo tuần →</button>
+    </div>
+    <div class="progress" style="height:10px"><div class="pb" style="width:${Math.round(daKy/total*100)}%;background:var(--green)"></div></div>
+  </div>`;
+}
+
+function renderLoaiChart(){
+  const loaiMap={};
+  DOCS.forEach(d=>{loaiMap[d.loai]=(loaiMap[d.loai]||0)+1});
+  const max=Math.max(...Object.values(loaiMap));
+  const colors=['var(--blue)','var(--green)','var(--amber)','var(--teal)','var(--purple)','var(--red)'];
+  return `<div style="display:flex;flex-direction:column;gap:5px">
+    ${Object.entries(loaiMap).map(([k,v],i)=>`
+    <div style="display:flex;align-items:center;gap:8px">
+      <div style="font-size:11px;color:var(--text2);width:70px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${k}</div>
+      <div style="flex:1;height:16px;background:var(--bg4);border-radius:3px;overflow:hidden">
+        <div style="height:100%;width:${v/max*100}%;background:${colors[i%colors.length]};border-radius:3px;display:flex;align-items:center;padding:0 6px">
+          <span style="font-size:10px;color:#fff;font-weight:700">${v}</span>
+        </div>
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+
+// ==================== INBOX ====================
+function renderInbox(){
+  const inbox=DOCS.filter(d=>d.trang_thai==='cho_ky');
+  return `
+  <div class="alert alert-amber"><span>⚠️</span><div>Có <strong>${inbox.length} văn bản</strong> đang chờ ký duyệt. Vui lòng xử lý trước hạn.</div></div>
+  <div class="card">
+    <div class="card-title">📥 Văn bản chờ ký (${inbox.length})</div>
+    <table class="tbl">
+      <thead><tr><th>Số hiệu</th><th>Tên văn bản</th><th>Đơn vị</th><th>Loại</th><th>Độ khẩn</th><th>Hạn ký</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+      <tbody>
+        ${inbox.map(d=>`<tr>
+          <td style="font-size:11px;color:var(--text3);white-space:nowrap">${d.so}</td>
+          <td><div style="font-weight:600;font-size:12px;max-width:240px">${d.ten}</div><div style="font-size:10px;color:var(--text3)">Soạn: ${d.nguoi_soan}</div></td>
+          <td style="font-size:12px">${d.don_vi}</td>
+          <td><span class="badge badge-gray">${d.loai}</span></td>
+          <td><span class="badge ${d.do_khan==='Khẩn'?'badge-red':d.do_khan==='Thượng khẩn'?'badge-red':'badge-gray'}">${d.do_khan}</span></td>
+          <td style="font-size:12px;color:${d.han_ky&&new Date(d.han_ky)<new Date()?'var(--red)':'var(--text2)'};font-weight:${d.han_ky&&new Date(d.han_ky)<new Date()?'700':'400'}">${d.han_ky||'—'}</td>
+          <td><span class="badge ${TRANG_THAI[d.trang_thai]?.cls}">${TRANG_THAI[d.trang_thai]?.label}</span></td>
+          <td style="white-space:nowrap">
+            <button class="btn btn-xs btn-primary" onclick="showDocDetail('${d.id}')">Xem</button>
+            ${CU.level==='signer'||CU.level==='approver'||CU.level==='admin'?`
+            <button class="btn btn-xs btn-success" onclick="signDoc('${d.id}')">✔ Ký</button>
+            <button class="btn btn-xs btn-danger" onclick="rejectDoc('${d.id}')">✖ Từ chối</button>`:''}
+          </td>
+        </tr>`).join('')}
+        ${inbox.length===0?'<tr><td colspan="8" style="text-align:center;padding:20px;color:var(--text3)">Không có văn bản nào chờ ký</td></tr>':''}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+// ==================== COMPOSE ====================
+function renderCompose(){
+  return `
+  <div class="card">
+    <div class="card-title">✏️ Soạn văn bản mới</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Loại văn bản <span class="req">*</span></label>
+        <select class="form-select" id="f_loai">
+          ${LOAI_LIST.map(l=>`<option>${l}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Loại hồ sơ <span class="req">*</span></label>
+        <select class="form-select" id="f_loai_doc">
+          <option value="vb_di">Văn bản đi</option>
+          <option value="vb_nb">Văn bản nội bộ</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tên/Trích yếu văn bản <span class="req">*</span></label>
+      <input class="form-input" id="f_ten" placeholder="Nhập tên văn bản...">
+    </div>
+    <div class="form-row-3">
+      <div class="form-group">
+        <label class="form-label">Số hiệu</label>
+        <input class="form-input" id="f_so" placeholder="Tự động nếu bỏ trống">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Đơn vị soạn thảo</label>
+        <select class="form-select" id="f_donvi">
+          ${DON_VI.map(d=>`<option>${d}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Ngày soạn</label>
+        <input class="form-input" type="date" id="f_ngay_soan" value="${new Date().toISOString().slice(0,10)}">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Độ mật</label>
+        <select class="form-select" id="f_domat">
+          <option>Thường</option><option>Mật</option><option>Tối mật</option><option>Tuyệt mật</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Độ khẩn</label>
+        <select class="form-select" id="f_dokhan">
+          <option>Thường</option><option>Khẩn</option><option>Thượng khẩn</option><option>Hỏa tốc</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Người ký duyệt <span class="req">*</span></label>
+        <select class="form-select" id="f_nguoi_ky">
+          <option>GS.TS. Nguyễn Văn An (Hiệu trưởng)</option>
+          <option>PGS.TS. Trần Thị Mai (Phó HT)</option>
+          <option>ThS. Nguyễn Minh Hưng (CVP)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Hạn ký <span class="req">*</span></label>
+        <input class="form-input" type="date" id="f_han_ky">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Nội dung tóm tắt / Ghi chú</label>
+      <textarea class="form-textarea" id="f_ghichu" placeholder="Ghi chú thêm về nội dung hoặc yêu cầu xử lý..."></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Đính kèm file</label>
+      <div style="border:1.5px dashed var(--border);border-radius:var(--r);padding:20px;text-align:center;color:var(--text3);font-size:12px;cursor:pointer" onclick="alert('Chức năng tải file: cần tích hợp backend lưu trữ')">
+        📎 Kéo thả file hoặc <span style="color:var(--blue);font-weight:600">chọn file</span> (PDF, DOCX, XLSX)
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px">
+      <button class="btn" onclick="goNav('dashboard',null)">Hủy</button>
+      <button class="btn btn-amber" onclick="saveDoc('soan_thao')">💾 Lưu nháp</button>
+      <button class="btn btn-primary" onclick="saveDoc('cho_ky')">📤 Trình ký ngay</button>
+    </div>
+  </div>`;
+}
+
+function initCompose(){}
+
+function saveDoc(status){
+  const ten=document.getElementById('f_ten')?.value?.trim();
+  if(!ten){alert('Vui lòng nhập tên/trích yếu văn bản!');return;}
+  const newId='VB'+(100+DOCS.length+1);
+  const so=document.getElementById('f_so')?.value||`${DOCS.length+1}/2025/VP-BDU`;
+  DOCS.push({
+    id:newId,so,ten,
+    loai:document.getElementById('f_loai')?.value||'Thông báo',
+    loaiDoc:document.getElementById('f_loai_doc')?.value||'vb_di',
+    don_vi:document.getElementById('f_donvi')?.value||'Văn phòng',
+    nguoi_soan:CU.name,nguoi_trinh:CU.name,
+    nguoi_ky:document.getElementById('f_nguoi_ky')?.value||'',
+    ngay_soan:document.getElementById('f_ngay_soan')?.value||'',
+    ngay_trinh:status==='cho_ky'?new Date().toISOString().slice(0,10):'',
+    ngay_ky:null,
+    han_ky:document.getElementById('f_han_ky')?.value||'',
+    trang_thai:status,
+    do_mat:document.getElementById('f_domat')?.value||'Thường',
+    do_khan:document.getElementById('f_dokhan')?.value||'Thường',
+    ghi_chu:document.getElementById('f_ghichu')?.value||'',
+    file:'',workflow:['Soạn thảo','Trình CVP','Trình ký','Ban hành'],wf_step:status==='cho_ky'?2:1
+  });
+  updateBadge();
+  alert(status==='cho_ky'?`✅ Văn bản "${ten}" đã được trình ký thành công!`:`✅ Đã lưu nháp "${ten}"`);
+  goNav('outgoing',null);
+}
+
+// ==================== LISTS ====================
+function renderDocList(filter,title){
+  const docs=DOCS.filter(filter);
+  return `
+  <div class="search-bar">
+    <input class="search-input" placeholder="🔍 Tìm kiếm theo tên, số hiệu, đơn vị...">
+    <select class="form-select" style="width:140px">
+      <option>Tất cả loại</option>${LOAI_LIST.map(l=>`<option>${l}</option>`).join('')}
+    </select>
+    <select class="form-select" style="width:130px">
+      <option>Tất cả trạng thái</option>${Object.entries(TRANG_THAI).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('')}
+    </select>
+    <button class="btn btn-sm btn-primary" onclick="goNav('compose',null)">+ Soạn mới</button>
+  </div>
+  <div class="card">
+    <div class="card-title">${title} (${docs.length})</div>
+    <table class="tbl">
+      <thead><tr><th>Số hiệu</th><th>Tên văn bản</th><th>Đơn vị</th><th>Loại</th><th>Ngày soạn</th><th>Hạn ký</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+      <tbody>
+        ${docs.map(d=>`<tr>
+          <td style="font-size:11px;color:var(--text3);white-space:nowrap">${d.so}</td>
+          <td><div style="font-weight:600;font-size:12px;max-width:260px">${d.ten}</div><div style="font-size:10px;color:var(--text3)">Người ký: ${d.nguoi_ky}</div></td>
+          <td style="font-size:12px">${d.don_vi}</td>
+          <td><span class="badge badge-gray">${d.loai}</span></td>
+          <td style="font-size:12px">${d.ngay_soan||'—'}</td>
+          <td style="font-size:12px;color:${d.han_ky&&!d.ngay_ky&&new Date(d.han_ky)<new Date()?'var(--red)':'var(--text2)'}">${d.han_ky||'—'}</td>
+          <td><span class="badge ${TRANG_THAI[d.trang_thai]?.cls||'badge-gray'}">${TRANG_THAI[d.trang_thai]?.label||d.trang_thai}</span></td>
+          <td style="white-space:nowrap">
+            <button class="btn btn-xs" onclick="showDocDetail('${d.id}')">Xem</button>
+            ${d.trang_thai==='soan_thao'?`<button class="btn btn-xs btn-amber">Sửa</button>`:''}
+            <button class="btn btn-xs" onclick="printDoc('${d.id}')">In</button>
+          </td>
+        </tr>`).join('')}
+        ${docs.length===0?`<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text3)">Không có văn bản nào</td></tr>`:''}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+function renderOutgoing(){return renderDocList(d=>d.loaiDoc==='vb_di','📤 Danh sách Văn bản đi');}
+function renderIncoming(){return renderDocList(d=>d.loaiDoc==='vb_den','📨 Danh sách Văn bản đến');}
+function renderInternal(){return renderDocList(d=>d.loaiDoc==='vb_nb','🔄 Danh sách Văn bản nội bộ');}
+function renderArchive(){return renderDocList(d=>d.trang_thai==='hoan_thanh'||d.trang_thai==='da_ky','🗄️ Kho lưu trữ');}
+
+// ==================== DOC DETAIL MODAL ====================
+function showDocDetail(id){
+  const d=DOCS.find(x=>x.id===id);if(!d)return;
+  const wfLabels=d.workflow||[];
+  const mc=document.getElementById('modalContainer');
+  mc.innerHTML=`
+  <div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">📄 ${d.so} – ${d.loai}</div>
+        <button class="modal-close" onclick="closeModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div style="margin-bottom:14px">
+          <div style="font-weight:700;font-size:16px;margin-bottom:6px">${d.ten}</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <span class="badge ${TRANG_THAI[d.trang_thai]?.cls||'badge-gray'}">${TRANG_THAI[d.trang_thai]?.label}</span>
+            <span class="badge badge-gray">${d.loai}</span>
+            ${d.do_khan!=='Thường'?`<span class="badge badge-red">${d.do_khan}</span>`:''}
+            ${d.do_mat!=='Thường'?`<span class="badge badge-amber">${d.do_mat}</span>`:''}
+          </div>
+        </div>
+
+        <div style="background:var(--bg3);border-radius:var(--r);padding:12px;margin-bottom:14px">
+          <div class="card-title" style="margin-bottom:8px;font-size:12px">🔄 Luồng xử lý</div>
+          <div class="flow-steps">
+            ${wfLabels.map((label,i)=>`
+              ${i>0?`<div class="flow-line ${i<d.wf_step?'done':''}"></div>`:''}
+              <div class="flow-step ${i+1<d.wf_step?'done':i+1===d.wf_step?'active':''}">
+                <div class="flow-step-dot">${i+1<d.wf_step?'✓':i+1}</div>
+                <div class="flow-step-label">${label}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+          <div><div class="form-label">Đơn vị soạn thảo</div><div style="font-size:13px">${d.don_vi}</div></div>
+          <div><div class="form-label">Người soạn thảo</div><div style="font-size:13px">${d.nguoi_soan||'—'}</div></div>
+          <div><div class="form-label">Người trình</div><div style="font-size:13px">${d.nguoi_trinh||'—'}</div></div>
+          <div><div class="form-label">Người ký</div><div style="font-size:13px;font-weight:600">${d.nguoi_ky||'—'}</div></div>
+          <div><div class="form-label">Ngày soạn</div><div style="font-size:13px">${d.ngay_soan||'—'}</div></div>
+          <div><div class="form-label">Ngày trình</div><div style="font-size:13px">${d.ngay_trinh||'—'}</div></div>
+          <div><div class="form-label">Hạn ký</div><div style="font-size:13px;color:${d.han_ky&&!d.ngay_ky&&new Date(d.han_ky)<new Date()?'var(--red)':'var(--text)'}"><strong>${d.han_ky||'—'}</strong></div></div>
+          <div><div class="form-label">Ngày ký</div><div style="font-size:13px;color:var(--green);font-weight:600">${d.ngay_ky||'Chưa ký'}</div></div>
+        </div>
+
+        ${d.ghi_chu?`<div class="alert alert-blue"><span>📝</span><div>${d.ghi_chu}</div></div>`:''}
+        ${d.file?`<div style="display:flex;align-items:center;gap:8px;padding:10px;background:var(--bg3);border-radius:var(--r)"><span>📎</span><span style="font-size:13px;flex:1">${d.file}</span><button class="btn btn-sm">Tải về</button></div>`:''}
+      </div>
+      <div class="modal-footer">
+        ${d.trang_thai==='cho_ky'&&(CU.level==='signer'||CU.level==='approver'||CU.level==='admin')?`
+          <button class="btn btn-danger" onclick="rejectDoc('${d.id}')">✖ Từ chối</button>
+          <button class="btn btn-success" onclick="signDoc('${d.id}')">✔ Ký duyệt</button>
+        `:''}
+        <button class="btn" onclick="printDoc('${d.id}')">🖨️ In</button>
+        <button class="btn btn-primary" onclick="closeModal()">Đóng</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function closeModal(){document.getElementById('modalContainer').innerHTML='';}
+
+function signDoc(id){
+  const d=DOCS.find(x=>x.id===id);if(!d)return;
+  if(confirm(`Xác nhận KÝ DUYỆT văn bản:\n"${d.ten}"\n\nNgày ký: ${new Date().toLocaleDateString('vi-VN')}`)){
+    d.trang_thai='da_ky';d.ngay_ky=new Date().toISOString().slice(0,10);d.wf_step=d.workflow.length;
+    updateBadge();closeModal();
+    alert(`✅ Đã ký duyệt thành công!\nVăn bản "${d.ten}" sẽ được ban hành.`);
+    goNav(curPage,null);
+  }
+}
+
+function rejectDoc(id){
+  const d=DOCS.find(x=>x.id===id);if(!d)return;
+  const reason=prompt('Lý do từ chối ký:');
+  if(reason!==null){
+    d.trang_thai='tu_choi';d.ghi_chu='TỪ CHỐI: '+reason;
+    updateBadge();closeModal();
+    alert('Đã từ chối. Văn bản trả về soạn thảo viên.');
+    goNav(curPage,null);
+  }
+}
+
+function printDoc(id){
+  const d=DOCS.find(x=>x.id===id);
+  alert(`🖨️ Chuẩn bị in văn bản:\n"${d?.ten}"\n\nTrong môi trường thực tế, chức năng này sẽ mở cửa sổ in hoặc xuất PDF.`);
+}
+
+function updateBadge(){
+  const n=DOCS.filter(d=>d.trang_thai==='cho_ky').length;
+  document.getElementById('nbInbox').textContent=n;
+  document.getElementById('topNotifDot').style.display=n>0?'':'none';
+}
+
+// ==================== REPORT WEEK ====================
+function renderReportWeek(){
+  const now=new Date();
+  const weekStart=new Date(now);weekStart.setDate(now.getDate()-now.getDay()+1);
+  const weekEnd=new Date(weekStart);weekEnd.setDate(weekStart.getDate()+6);
+  const fmt=(d)=>d.toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'});
+
+  return `
+  <div class="card">
+    <div class="card-title" style="justify-content:space-between">
+      <span>📅 Báo cáo Kết quả Tuần</span>
+      <div style="display:flex;gap:8px">
+        <select class="form-select" style="width:180px" id="selWeek">
+          <option value="current">Tuần này (${fmt(weekStart)} – ${fmt(weekEnd)})</option>
+          <option value="prev">Tuần trước</option>
+          <option value="prev2">Tuần trước nữa</option>
+        </select>
+        <button class="btn btn-sm btn-primary no-print" onclick="exportReport('week')">📊 Xuất báo cáo</button>
+        <button class="btn btn-sm no-print" onclick="window.print()">🖨️ In</button>
+      </div>
+    </div>
+    <div id="weekReportBody">${buildWeekReport()}</div>
+  </div>`;
+}
+
+function buildWeekReport(){
+  const total=DOCS.length,daKy=DOCS.filter(d=>['da_ky','hoan_thanh'].includes(d.trang_thai)).length;
+  const choKy=DOCS.filter(d=>d.trang_thai==='cho_ky').length;
+  const tuChoi=DOCS.filter(d=>d.trang_thai==='tu_choi').length;
+  const di=DOCS.filter(d=>d.loaiDoc==='vb_di').length;
+  const den=DOCS.filter(d=>d.loaiDoc==='vb_den').length;
+  const nb=DOCS.filter(d=>d.loaiDoc==='vb_nb').length;
+
+  return `
+  <div style="border:1px solid var(--border);border-radius:var(--r2);padding:20px;margin-bottom:14px">
+    <div style="text-align:center;margin-bottom:16px">
+      <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px">Trường Đại học Bình Dương</div>
+      <div style="font-weight:800;font-size:16px;margin:4px 0">BÁO CÁO KẾT QUẢ TUẦN</div>
+      <div style="font-size:13px;color:var(--text2)">Từ ${new Date().toLocaleDateString('vi-VN',{day:'2-digit',month:'long'})}</div>
+      <div style="font-size:12px;color:var(--text3)">Văn phòng – Phụ trách: ThS. Nguyễn Minh Hưng, Chánh Văn phòng</div>
+    </div>
+
+    <div class="rpt-kpi-row">
+      <div class="rpt-kpi"><div class="rpt-kpi-label">Tổng văn bản</div><div class="rpt-kpi-val">${total}</div><div class="rpt-kpi-unit">văn bản</div></div>
+      <div class="rpt-kpi"><div class="rpt-kpi-label">Đã hoàn thành</div><div class="rpt-kpi-val" style="color:var(--green)">${daKy}</div><div class="rpt-kpi-unit">đã ký/ban hành</div></div>
+      <div class="rpt-kpi"><div class="rpt-kpi-label">Chờ ký</div><div class="rpt-kpi-val" style="color:var(--amber)">${choKy}</div><div class="rpt-kpi-unit">đang chờ</div></div>
+      <div class="rpt-kpi"><div class="rpt-kpi-label">Từ chối</div><div class="rpt-kpi-val" style="color:var(--red)">${tuChoi}</div><div class="rpt-kpi-unit">cần chỉnh sửa</div></div>
+      <div class="rpt-kpi"><div class="rpt-kpi-label">Tỷ lệ hoàn thành</div><div class="rpt-kpi-val">${Math.round(daKy/total*100)}%</div><div class="rpt-kpi-unit">mục tiêu 80%</div></div>
+    </div>
+
+    <div class="report-section">
+      <h3>I. PHÂN LOẠI VĂN BẢN TRONG TUẦN</h3>
+      <table class="tbl">
+        <thead><tr><th>Loại</th><th>Số lượng</th><th>Đã hoàn thành</th><th>Đang xử lý</th><th>Tỷ lệ</th></tr></thead>
+        <tbody>
+          <tr><td>Văn bản đi</td><td>${di}</td><td>${DOCS.filter(d=>d.loaiDoc==='vb_di'&&['da_ky','hoan_thanh'].includes(d.trang_thai)).length}</td><td>${DOCS.filter(d=>d.loaiDoc==='vb_di'&&!['da_ky','hoan_thanh'].includes(d.trang_thai)).length}</td><td>${Math.round(DOCS.filter(d=>d.loaiDoc==='vb_di'&&['da_ky','hoan_thanh'].includes(d.trang_thai)).length/di*100)}%</td></tr>
+          <tr><td>Văn bản đến</td><td>${den}</td><td>${DOCS.filter(d=>d.loaiDoc==='vb_den'&&['da_ky','hoan_thanh'].includes(d.trang_thai)).length}</td><td>${DOCS.filter(d=>d.loaiDoc==='vb_den'&&!['da_ky','hoan_thanh'].includes(d.trang_thai)).length}</td><td>—</td></tr>
+          <tr><td>Văn bản nội bộ</td><td>${nb}</td><td>${DOCS.filter(d=>d.loaiDoc==='vb_nb'&&['da_ky','hoan_thanh'].includes(d.trang_thai)).length}</td><td>${DOCS.filter(d=>d.loaiDoc==='vb_nb'&&!['da_ky','hoan_thanh'].includes(d.trang_thai)).length}</td><td>${nb>0?Math.round(DOCS.filter(d=>d.loaiDoc==='vb_nb'&&['da_ky','hoan_thanh'].includes(d.trang_thai)).length/nb*100)+'%':'—'}</td></tr>
+          <tr style="font-weight:700"><td>Tổng cộng</td><td>${total}</td><td>${daKy}</td><td>${total-daKy}</td><td>${Math.round(daKy/total*100)}%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="report-section">
+      <h3>II. DANH SÁCH VĂN BẢN ĐÃ HOÀN THÀNH</h3>
+      <table class="tbl">
+        <thead><tr><th>STT</th><th>Số hiệu</th><th>Tên văn bản</th><th>Loại</th><th>Ngày ký</th><th>Người ký</th></tr></thead>
+        <tbody>
+          ${DOCS.filter(d=>['da_ky','hoan_thanh'].includes(d.trang_thai)).map((d,i)=>`
+          <tr><td>${i+1}</td><td style="font-size:11px">${d.so}</td><td style="font-size:12px">${d.ten}</td><td>${d.loai}</td><td>${d.ngay_ky||'—'}</td><td style="font-size:12px">${d.nguoi_ky}</td></tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="report-section">
+      <h3>III. VĂN BẢN ĐANG XỬ LÝ / TỒN ĐỌNG</h3>
+      <table class="tbl">
+        <thead><tr><th>STT</th><th>Số hiệu</th><th>Tên văn bản</th><th>Hạn ký</th><th>Trạng thái</th><th>Ghi chú</th></tr></thead>
+        <tbody>
+          ${DOCS.filter(d=>!['da_ky','hoan_thanh'].includes(d.trang_thai)).map((d,i)=>`
+          <tr><td>${i+1}</td><td style="font-size:11px">${d.so}</td><td style="font-size:12px">${d.ten}</td><td style="color:${d.han_ky&&new Date(d.han_ky)<new Date()?'var(--red)':'inherit'}">${d.han_ky||'—'}</td><td><span class="badge ${TRANG_THAI[d.trang_thai]?.cls}">${TRANG_THAI[d.trang_thai]?.label}</span></td><td style="font-size:12px;color:var(--text3)">${d.ghi_chu||'—'}</td></tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+
+    <div style="margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:30px">
+      <div style="text-align:center">
+        <div style="font-size:12px;color:var(--text3)">Người lập báo cáo</div>
+        <div style="margin-top:40px;font-size:13px;font-weight:700">${CU?.name||'ThS. Nguyễn Minh Hưng'}</div>
+        <div style="font-size:11px;color:var(--text3)">${CU?.role||'Chánh Văn phòng'}</div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-size:12px;color:var(--text3)">Xác nhận</div>
+        <div style="margin-top:40px;font-size:13px;font-weight:700">GS.TS. Nguyễn Văn An</div>
+        <div style="font-size:11px;color:var(--text3)">Hiệu trưởng</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ==================== REPORT MONTH ====================
+function renderReportMonth(){
+  const months=['Tháng 1','Tháng 2','Tháng 3','Tháng 4','Tháng 5','Tháng 6','Tháng 7','Tháng 8','Tháng 9','Tháng 10','Tháng 11','Tháng 12'];
+  const curM=new Date().getMonth();
+  return `
+  <div class="card">
+    <div class="card-title" style="justify-content:space-between">
+      <span>📆 Báo cáo Kết quả Tháng</span>
+      <div style="display:flex;gap:8px">
+        <select class="form-select" style="width:140px">
+          ${months.map((m,i)=>`<option${i===curM?' selected':''}>${m}/2025</option>`).join('')}
+        </select>
+        <button class="btn btn-sm btn-primary" onclick="exportReport('month')">📊 Xuất báo cáo</button>
+        <button class="btn btn-sm" onclick="window.print()">🖨️ In</button>
+      </div>
+    </div>
+    ${buildMonthReport()}
+  </div>`;
+}
+
+function buildMonthReport(){
+  const total=DOCS.length,daKy=DOCS.filter(d=>['da_ky','hoan_thanh'].includes(d.trang_thai)).length;
+  const byLoai={};
+  DOCS.forEach(d=>{if(!byLoai[d.loai])byLoai[d.loai]={total:0,done:0};byLoai[d.loai].total++;if(['da_ky','hoan_thanh'].includes(d.trang_thai))byLoai[d.loai].done++});
+
+  return `
+  <div style="border:1px solid var(--border);border-radius:var(--r2);padding:20px">
+    <div style="text-align:center;margin-bottom:18px;padding-bottom:14px;border-bottom:2px solid var(--border)">
+      <div style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:2px">Trường Đại học Bình Dương</div>
+      <div style="font-weight:800;font-size:18px;margin:6px 0">BÁO CÁO KẾT QUẢ THÁNG 5/2025</div>
+      <div style="font-size:12px;color:var(--text2)">Hệ thống Quản lý Văn bản Trình ký · Văn phòng Trường</div>
+    </div>
+
+    <div class="rpt-kpi-row">
+      <div class="rpt-kpi"><div class="rpt-kpi-label">Tổng VB phát sinh</div><div class="rpt-kpi-val">${total}</div></div>
+      <div class="rpt-kpi"><div class="rpt-kpi-label">Đã ký & ban hành</div><div class="rpt-kpi-val" style="color:var(--green)">${daKy}</div></div>
+      <div class="rpt-kpi"><div class="rpt-kpi-label">Đang xử lý</div><div class="rpt-kpi-val" style="color:var(--blue)">${total-daKy}</div></div>
+      <div class="rpt-kpi"><div class="rpt-kpi-label">Tỷ lệ hoàn thành</div><div class="rpt-kpi-val">${Math.round(daKy/total*100)}%</div></div>
+    </div>
+
+    <div class="report-section">
+      <h3>I. TỔNG HỢP THEO LOẠI VĂN BẢN</h3>
+      <table class="tbl">
+        <thead><tr><th>STT</th><th>Loại văn bản</th><th>Tổng số</th><th>Đã hoàn thành</th><th>Chưa hoàn thành</th><th>Tỷ lệ</th></tr></thead>
+        <tbody>
+          ${Object.entries(byLoai).map(([k,v],i)=>`<tr><td>${i+1}</td><td>${k}</td><td style="text-align:center;font-weight:700">${v.total}</td><td style="text-align:center;color:var(--green);font-weight:700">${v.done}</td><td style="text-align:center;color:var(--amber)">${v.total-v.done}</td><td style="text-align:center">${Math.round(v.done/v.total*100)}%</td></tr>`).join('')}
+          <tr style="font-weight:700;background:var(--bg3)"><td colspan="2">Tổng cộng</td><td style="text-align:center">${total}</td><td style="text-align:center;color:var(--green)">${daKy}</td><td style="text-align:center;color:var(--amber)">${total-daKy}</td><td style="text-align:center">${Math.round(daKy/total*100)}%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="report-section">
+      <h3>II. ĐÁNH GIÁ & NHẬN XÉT</h3>
+      <div style="font-size:13px;line-height:1.8;color:var(--text)">
+        <p><strong>1. Ưu điểm:</strong> Công tác soạn thảo và luân chuyển văn bản được thực hiện đúng quy trình. Tỷ lệ văn bản hoàn thành đạt ${Math.round(daKy/total*100)}%, đáp ứng yêu cầu hoạt động.</p>
+        <p style="margin-top:8px"><strong>2. Tồn tại:</strong> Còn ${total-daKy} văn bản chưa hoàn thành, trong đó có ${DOCS.filter(d=>d.trang_thai==='cho_ky').length} văn bản đang chờ ký duyệt.</p>
+        <p style="margin-top:8px"><strong>3. Kiến nghị:</strong> Đề nghị lãnh đạo ký duyệt các văn bản tồn đọng, đặc biệt các văn bản có tính chất khẩn.</p>
+      </div>
+    </div>
+
+    <div class="report-section">
+      <h3>III. KẾ HOẠCH THÁNG TIẾP THEO</h3>
+      <div style="font-size:13px;line-height:1.8">
+        <p>• Tiếp tục hoàn thiện ${total-daKy} văn bản tồn đọng từ tháng 5/2025</p>
+        <p>• Chuẩn bị các văn bản phục vụ kỳ thi HK2 và Lễ tốt nghiệp</p>
+        <p>• Rà soát, cập nhật hệ thống văn bản quy phạm nội bộ</p>
+        <p>• Tăng cường sử dụng phần mềm quản lý văn bản điện tử</p>
+      </div>
+    </div>
+
+    <div style="margin-top:24px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;text-align:center">
+      <div><div style="font-size:11px;color:var(--text3)">Người lập</div><div style="margin-top:35px;font-size:13px;font-weight:700">${CU?.name||'—'}</div><div style="font-size:11px;color:var(--text3)">${CU?.role||'—'}</div></div>
+      <div><div style="font-size:11px;color:var(--text3)">Phó Hiệu trưởng</div><div style="margin-top:35px;font-size:13px;font-weight:700">PGS.TS. Trần Thị Mai</div><div style="font-size:11px;color:var(--text3)">Phó Hiệu trưởng</div></div>
+      <div><div style="font-size:11px;color:var(--text3)">Hiệu trưởng</div><div style="margin-top:35px;font-size:13px;font-weight:700">GS.TS. Nguyễn Văn An</div><div style="font-size:11px;color:var(--text3)">Hiệu trưởng</div></div>
+    </div>
+  </div>`;
+}
+
+function exportReport(type){
+  alert(`📊 Xuất báo cáo ${type==='week'?'tuần':'tháng'}\n\nHệ thống sẽ tạo file Excel/PDF chứa đầy đủ dữ liệu báo cáo.\n\n✅ Trong phiên bản tích hợp đầy đủ, file sẽ được tải về tự động hoặc gửi qua email.`);
+}
+
+// ==================== CONNECT ====================
+function renderConnect(){
+  return `
+  <div class="card">
+    <div class="card-title">🔗 Kết nối Google Sheets – Đồng bộ dữ liệu thực</div>
+    <div class="alert alert-blue" style="margin-bottom:14px">
+      <span>ℹ️</span>
+      <div>Hệ thống kết nối trực tiếp với Google Sheets qua mạng WiFi/Internet. Sheet phải được chia sẻ công khai (<strong>Anyone with the link – Viewer</strong>). Hệ thống sẽ tự đọc đúng tab theo <code>gid</code> trong URL.</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">URL Google Sheets <span class="req">*</span></label>
+      <input class="form-input" id="gsUrl" value="${GS_URL}" placeholder="https://docs.google.com/spreadsheets/d/.../edit?gid=...">
+      <div style="font-size:11px;color:var(--text3);margin-top:4px">Dán URL đầy đủ từ trình duyệt (kể cả phần <code>?gid=...</code> nếu có). Hệ thống tự phát hiện đúng tab.</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Tên Sheet (để trống = tự dùng gid từ URL)</label>
+      <input class="form-input" id="gsSheet" value="" placeholder="Để trống hoặc nhập tên tab: VD Sheet1, DanhSachVanBan...">
+      <div style="font-size:11px;color:var(--text3);margin-top:4px">Chỉ cần điền khi muốn chỉ định tab khác với tab trong URL.</div>
+    </div>
+
+    <div style="background:var(--bg3);border-radius:var(--r2);padding:14px;margin-bottom:14px">
+      <div style="font-weight:700;font-size:13px;margin-bottom:8px">📋 Cấu trúc dữ liệu yêu cầu</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:8px">Google Sheet cần có các cột sau (hàng đầu tiên là tiêu đề). Hệ thống đọc theo <strong>tên cột</strong>, không phụ thuộc thứ tự:</div>
+      <table class="tbl" style="font-size:11px">
+        <thead><tr><th>Tên cột</th><th>Ví dụ</th><th>Bắt buộc</th></tr></thead>
+        <tbody>
+          <tr><td><code>so_hieu</code></td><td>01/2025/VP-BDU</td><td><span class="badge badge-red">✓</span></td></tr>
+          <tr><td><code>ten_van_ban</code></td><td>Kế hoạch tổ chức...</td><td><span class="badge badge-red">✓</span></td></tr>
+          <tr><td><code>loai_vb</code></td><td>Quyết định / Thông báo...</td><td><span class="badge badge-red">✓</span></td></tr>
+          <tr><td><code>loai_ho_so</code></td><td>vb_di / vb_den / vb_nb</td><td><span class="badge badge-gray">–</span></td></tr>
+          <tr><td><code>don_vi</code></td><td>Văn phòng</td><td><span class="badge badge-gray">–</span></td></tr>
+          <tr><td><code>nguoi_soan</code></td><td>CN. Lê Văn Bình</td><td><span class="badge badge-gray">–</span></td></tr>
+          <tr><td><code>nguoi_ky</code></td><td>GS.TS. Nguyễn Văn An</td><td><span class="badge badge-gray">–</span></td></tr>
+          <tr><td><code>ngay_soan</code></td><td>2025-05-10</td><td><span class="badge badge-gray">–</span></td></tr>
+          <tr><td><code>han_ky</code></td><td>2025-05-16</td><td><span class="badge badge-gray">–</span></td></tr>
+          <tr><td><code>ngay_ky</code></td><td>2025-05-13</td><td><span class="badge badge-gray">–</span></td></tr>
+          <tr><td><code>trang_thai</code></td><td>cho_ky / da_ky / soan_thao...</td><td><span class="badge badge-red">✓</span></td></tr>
+          <tr><td><code>do_mat</code></td><td>Thường / Mật</td><td><span class="badge badge-gray">–</span></td></tr>
+          <tr><td><code>do_khan</code></td><td>Thường / Khẩn</td><td><span class="badge badge-gray">–</span></td></tr>
+          <tr><td><code>ghi_chu</code></td><td>Ghi chú thêm...</td><td><span class="badge badge-gray">–</span></td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top:10px;padding:10px;background:var(--amber-bg);border-radius:var(--r);border-left:3px solid var(--amber)">
+        <div style="font-size:11px;color:var(--amber-d)">⚠️ <strong>Yêu cầu quan trọng:</strong> Google Sheet phải được chia sẻ → <em>File → Share → Anyone with the link → Viewer</em>. Nếu Sheet ở chế độ riêng tư, hệ thống sẽ không đọc được dữ liệu.</div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;margin-bottom:14px">
+      <button class="btn btn-primary" onclick="connectGSheets()">🔗 Kết nối & Tải dữ liệu</button>
+      ${GS_CONNECTED?`<button class="btn btn-success" onclick="syncGSheets()">🔄 Đồng bộ lại</button>
+      <button class="btn btn-danger" onclick="disconnectGSheets()">⛔ Ngắt kết nối</button>`:''}
+    </div>
+
+    <div id="connectStatus" style="display:${GS_CONNECTED?'block':'none'}">
+      <div class="alert alert-green">
+        <span>✅</span>
+        <div><strong>Đã kết nối thành công!</strong> Dữ liệu được đồng bộ lần cuối: ${GS_LAST_SYNC?GS_LAST_SYNC.toLocaleString('vi-VN'):'—'}</div>
+      </div>
+    </div>
+
+    <div id="syncLog" style="font-size:12px;color:var(--text3);margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📤 Xuất dữ liệu ra Google Sheets</div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:12px">Đẩy toàn bộ dữ liệu văn bản hiện tại từ hệ thống lên Google Sheets đã kết nối.</div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-amber" onclick="pushToGSheets()">📤 Đẩy dữ liệu lên Sheets</button>
+      <button class="btn" onclick="downloadCSV()">⬇️ Tải CSV</button>
+    </div>
+  </div>`;
+}
+
+function initConnect(){
+  const url=document.getElementById('gsUrl');
+  if(url) url.addEventListener('change',()=>{GS_URL=url.value;});
+}
+
+// ── Hàm lõi: dùng JSONP (Google Visualization API) – không bị CORS ──
+function _fetchSheetJSONP(sheetId, gid, sheetName){
+  return new Promise((resolve, reject)=>{
+    const cbName = 'gsCallback_' + Date.now();
+    let src;
+    if(sheetName){
+      src=`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&callback=${cbName}&sheet=${encodeURIComponent(sheetName)}`;
+    } else if(gid && gid!=='0'){
+      src=`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&callback=${cbName}&gid=${gid}`;
+    } else {
+      src=`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&callback=${cbName}`;
+    }
+    const script=document.createElement('script');
+    const timer=setTimeout(()=>{
+      cleanup();reject(new Error('Timeout – Kiểm tra kết nối mạng hoặc quyền chia sẻ Sheet.'));
+    },12000);
+    function cleanup(){
+      delete window[cbName];
+      if(script.parentNode) script.parentNode.removeChild(script);
+      clearTimeout(timer);
+    }
+    window[cbName]=function(data){
+      cleanup();
+      try{
+        if(!data||!data.table) return reject(new Error('Google Sheets không trả về dữ liệu. Kiểm tra Sheet đã share công khai chưa.'));
+        const table=data.table;
+        // Lấy headers từ hàng đầu (cols)
+        const headers=(table.cols||[]).map(c=>(c.label||c.id||'').trim().toLowerCase().replace(/\s+/g,'_'));
+        // Lấy rows
+        const rows=(table.rows||[]).filter(r=>r&&r.c&&r.c.some(c=>c&&c.v!=null&&String(c.v).trim()!==''));
+        resolve({headers, rows: rows.map(r=>(table.cols||[]).map((_,i)=>{
+          const cell=r.c?r.c[i]:null;
+          return cell&&cell.v!=null?String(cell.v):'';
+        }))});
+      }catch(e){reject(e);}
+    };
+    script.onerror=()=>{cleanup();reject(new Error('Không thể tải script từ Google. Kiểm tra mạng WiFi.'));};
+    script.src=src;
+    document.head.appendChild(script);
+  });
+}
+
+function _extractIds(url){
+  const idMatch=url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  if(!idMatch) return null;
+  const sheetId=idMatch[1];
+  const gidMatch=url.match(/[?&#]gid=(\d+)/);
+  const gid=gidMatch?gidMatch[1]:null;
+  return {sheetId,gid};
+}
+
+// Tự động kết nối khi đăng nhập (chạy ngầm, không hiện lỗi)
+async function autoConnectGSheets(){
+  if(GS_CONNECTED) return;
+  const url=GS_URL;
+  if(!url) return;
+  const ids=_extractIds(url);
+  if(!ids) return;
+  try{
+    const {headers,rows}=await _fetchSheetJSONP(ids.sheetId,ids.gid,'');
+    if(!rows.length) return;
+    _processSheetsData(headers,rows,url);
+    document.getElementById('connDot').style.background='var(--green)';
+    document.getElementById('connLabel').textContent='Đã kết nối GSheets';
+    document.getElementById('connTime').textContent='Đồng bộ: '+GS_LAST_SYNC.toLocaleTimeString('vi-VN');
+    updateBadge();
+    if(curPage==='dashboard') goNav('dashboard',null);
+  }catch(e){/* im lặng khi tự động */}
+}
+
+async function connectGSheets(){
+  const url=document.getElementById('gsUrl')?.value?.trim();
+  if(!url){alert('Vui lòng nhập URL Google Sheets!');return;}
+  const log=document.getElementById('syncLog');
+  const ids=_extractIds(url);
+  if(!ids){log.innerHTML='<span style="color:var(--red)">❌ URL không hợp lệ. Cần có dạng: https://docs.google.com/spreadsheets/d/ID/edit</span>';return;}
+
+  const sheetNameInput=document.getElementById('gsSheet')?.value?.trim()||'';
+  log.innerHTML='<span style="color:var(--blue)">⏳ Đang kết nối Google Sheets qua JSONP...</span>';
+
+  try{
+    const {headers,rows}=await _fetchSheetJSONP(ids.sheetId,ids.gid,sheetNameInput);
+    if(!rows.length){
+      log.innerHTML='<span style="color:var(--amber)">⚠️ Sheet không có dữ liệu hoặc sai tên tab. Kiểm tra lại.</span>';
+      return;
+    }
+    const newCount=_processSheetsData(headers,rows,url);
+    document.getElementById('connDot').style.background='var(--green)';
+    document.getElementById('connLabel').textContent='Đã kết nối GSheets';
+    document.getElementById('connTime').textContent='Đồng bộ: '+GS_LAST_SYNC.toLocaleTimeString('vi-VN');
+    document.getElementById('connectStatus').style.display='block';
+    document.getElementById('connectStatus').innerHTML=`<div class="alert alert-green"><span>✅</span><div><strong>Kết nối thành công!</strong> Đã tải <strong>${newCount} văn bản</strong> từ Google Sheets. Tổng hệ thống: ${DOCS.length} văn bản.</div></div>`;
+    log.innerHTML=`<span style="color:var(--green)">✅ Đồng bộ hoàn tất lúc ${GS_LAST_SYNC.toLocaleString('vi-VN')} – ${newCount} dòng.</span>`;
+    updateBadge();
+  }catch(e){
+    log.innerHTML=`<span style="color:var(--red)">❌ ${e.message}</span>`;
+  }
+}
+
+function _processSheetsData(headers, rows, url){
+  // headers: mảng tên cột đã lowercase
+  const col=(r,name,fallback)=>{
+    const idx=headers.indexOf(name);
+    // fallback theo vị trí nếu không tìm thấy tên cột
+    return(idx>=0?r[idx]:(r[fallback]||''))||'';
+  };
+  DOCS=DOCS.filter(d=>!d.id.startsWith('GS'));
+  const newDocs=rows.map((r,i)=>({
+    id:'GS'+(i+1),
+    so:col(r,'so_hieu',0)||`GS${i+1}`,
+    ten:col(r,'ten_van_ban',1)||'(Không có tên)',
+    loai:col(r,'loai_vb',2)||'Khác',
+    loaiDoc:col(r,'loai_ho_so',3)||'vb_di',
+    don_vi:col(r,'don_vi',4)||'',
+    nguoi_soan:col(r,'nguoi_soan',5)||'',
+    nguoi_trinh:'',
+    nguoi_ky:col(r,'nguoi_ky',6)||'',
+    ngay_soan:col(r,'ngay_soan',7)||'',
+    ngay_trinh:'',
+    ngay_ky:col(r,'ngay_ky',9)||null,
+    han_ky:col(r,'han_ky',8)||'',
+    trang_thai:col(r,'trang_thai',10)||'soan_thao',
+    do_mat:col(r,'do_mat',11)||'Thường',
+    do_khan:col(r,'do_khan',12)||'Thường',
+    ghi_chu:col(r,'ghi_chu',13)||'',
+    file:'',workflow:['Soạn thảo','Trình ký','Ban hành'],wf_step:1
+  }));
+  DOCS=[...DOCS,...newDocs];
+  GS_URL=url;GS_CONNECTED=true;GS_LAST_SYNC=new Date();
+  return newDocs.length;
+}
+
+async function syncGSheets(){
+  if(!GS_CONNECTED){alert('Chưa kết nối Google Sheets!');return;}
+  await connectGSheets();
+}
+
+function disconnectGSheets(){
+  if(!confirm('Ngắt kết nối Google Sheets? Dữ liệu từ Sheets sẽ bị xóa khỏi hệ thống.'))return;
+  GS_CONNECTED=false;GS_URL=GS_DEFAULT_URL;GS_LAST_SYNC=null;
+  DOCS=DOCS.filter(d=>!d.id.startsWith('GS'));
+  document.getElementById('connDot').style.background='var(--text3)';
+  document.getElementById('connLabel').textContent='Chưa kết nối';
+  document.getElementById('connTime').textContent='';
+  document.getElementById('connectStatus').style.display='none';
+  if(document.getElementById('gsUrl')) document.getElementById('gsUrl').value=GS_DEFAULT_URL;
+  document.getElementById('syncLog').innerHTML='<span style="color:var(--text3)">Đã ngắt kết nối. Nhấn "Kết nối" để tải lại dữ liệu.</span>';
+  updateBadge();
+}
+
+function parseCSV(text){
+  const rows=[];let cur=[],inQ=false,cell='';
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(c==='"'){if(inQ&&text[i+1]==='"'){cell+='"';i++;}else inQ=!inQ;}
+    else if(c===','&&!inQ){cur.push(cell.trim());cell='';}
+    else if((c==='\n'||c==='\r')&&!inQ){if(cell||cur.length){cur.push(cell.trim());rows.push(cur);cur=[];cell='';}if(c==='\r'&&text[i+1]==='\n')i++;}
+    else cell+=c;
+  }
+  if(cell||cur.length){cur.push(cell.trim());rows.push(cur);}
+  return rows;
+}
+
+function pushToGSheets(){
+  if(!GS_CONNECTED){alert('Chưa kết nối Google Sheets!');return;}
+  alert('📤 Đẩy dữ liệu lên Google Sheets\n\nChức năng này yêu cầu Google Apps Script hoặc OAuth2 để ghi dữ liệu.\n\n✅ Vui lòng liên hệ bộ phận CNTT để cài đặt Google Apps Script đầy đủ.');
+}
+
+function downloadCSV(){
+  const headers=['so_hieu','ten_van_ban','loai_vb','loai_ho_so','don_vi','nguoi_soan','nguoi_ky','ngay_soan','han_ky','ngay_ky','trang_thai','do_mat','do_khan','ghi_chu'];
+  const rows=[headers,...DOCS.map(d=>[d.so,d.ten,d.loai,d.loaiDoc,d.don_vi,d.nguoi_soan,d.nguoi_ky,d.ngay_soan,d.han_ky,d.ngay_ky||'',d.trang_thai,d.do_mat,d.do_khan,d.ghi_chu])];
+  const csv=rows.map(r=>r.map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`BDU_VanBan_${new Date().toISOString().slice(0,10)}.csv`;a.click();
+}
+
+// ==================== SETTINGS ====================
+function renderSettings(){
+  return `
+  <div class="card">
+    <div class="card-title">⚙️ Cài đặt hệ thống</div>
+    <div class="form-group">
+      <label class="form-label">Tên đơn vị</label>
+      <input class="form-input" value="Trường Đại học Bình Dương">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tên phòng ban quản lý</label>
+      <input class="form-input" value="Văn phòng Trường">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Ký hiệu văn bản mặc định</label>
+      <input class="form-input" value="/VP-BDU">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email thông báo</label>
+      <input class="form-input" type="email" placeholder="vanphong@bdu.edu.vn">
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn btn-primary">💾 Lưu cài đặt</button>
+      <button class="btn">Đặt lại mặc định</button>
+    </div>
+  </div>`;
+}
+
+// ==================== INIT ====================
+updateBadge();
+document.getElementById('pageDate').textContent=new Date().toLocaleDateString('vi-VN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+</script>
+</body>
+</html>
